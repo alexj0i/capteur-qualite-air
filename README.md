@@ -73,8 +73,6 @@ Barre du haut, de gauche à droite : page affichée, heure, ventilateur animé (
 | Câble USB + chargeur de téléphone | Alimentation | Environ 100 mA de plus pendant que le ventilateur tourne |
 | Câbles STEMMA QT / Dupont | Liaisons | Le PMSA003I a deux connecteurs STEMMA QT |
 
-Tes photos du montage vont dans [`docs/photos/`](docs/photos/).
-
 ## Câblage
 
 ![Schéma de câblage](docs/cablage.svg)
@@ -88,8 +86,7 @@ Tes photos du montage vont dans [`docs/photos/`](docs/photos/).
 | SET | D5 (GPIO14) | | | |
 
 Le capteur et l'écran sont sur **deux bus I2C séparés** (réglage `DEUX_BUS_I2C 1`), ce qui permet de tout brancher avec des connecteurs, sans soudure ni dérivation.
-Pour tout mettre sur un seul bus (D2/D1), passe `DEUX_BUS_I2C` à `0`.
-
+Pour tout regrouper sur un seul bus (D2/D1), il suffit de passer `DEUX_BUS_I2C` à `0`.
 
 Le bouton **FLASH** de la NodeMCU (D3) sert de bouton utilisateur. Sur une D1 mini, qui n'en a pas, un bouton poussoir entre D3 et GND fait la même chose.
 
@@ -106,22 +103,22 @@ Le bouton **FLASH** de la NodeMCU (D3) sert de bouton utilisateur. Sur une D1 mi
    - Carte : `NodeMCU 1.0 (ESP-12E Module)` ou `LOLIN(WEMOS) D1 mini`
    - Flash Size : une option avec système de fichiers, par exemple `4MB (FS:2MB OTA:~1019KB)`
    - Upload Speed : `115200` si le téléversement échoue à des vitesses plus élevées
-4. Ouvre `firmware/capteur_air/capteur_air.ino` (le fichier `web.h` s'ouvre dans un second onglet) et téléverse.
+4. Ouvrir `firmware/capteur_air/capteur_air.ino` (le fichier `web.h` s'ouvre dans un second onglet) et téléverser.
 
 Aucun identifiant n'est écrit dans le code : le Wi-Fi et ThingSpeak se configurent depuis le téléphone.
 
 ## Premier démarrage
 
 1. Au premier démarrage, l'écran affiche **CONFIG WI-FI** et le capteur crée le réseau **CapteurAir-XXXX**.
-2. Connecte ton téléphone à ce réseau. La page de configuration s'ouvre automatiquement (sinon, va sur `http://192.168.4.1`).
-3. Choisis ton réseau Wi-Fi (2,4 GHz uniquement), saisis le mot de passe et, si tu le souhaites, ton **Channel ID** et ta **Write API Key** ThingSpeak.
+2. Se connecter à ce réseau depuis un téléphone ou un ordinateur. La page de configuration s'ouvre automatiquement (sinon, adresse `http://192.168.4.1`).
+3. Choisir le réseau Wi-Fi (2,4 GHz uniquement), saisir le mot de passe et, en option, le **Channel ID** et la **Write API Key** ThingSpeak.
 4. Le capteur se connecte ; l'adresse de la page web s'affiche sur la page **INFOS** de l'écran.
 
 Le portail reste ouvert 5 minutes. Il se rouvre avec un appui de 3 s sur le bouton FLASH, depuis la page web, ou automatiquement après 15 minutes sans Wi-Fi.
 
 ### ThingSpeak
 
-Crée un canal sur [thingspeak.mathworks.com](https://thingspeak.mathworks.com) avec quatre champs :
+Le canal ThingSpeak ([thingspeak.mathworks.com](https://thingspeak.mathworks.com)) utilise quatre champs :
 
 | Champ | Contenu |
 |---|---|
@@ -162,7 +159,7 @@ L'intervalle se règle de 1 à 60 minutes sur la page **Paramètres**.
 
 ### Mise à jour par Wi-Fi
 
-Une fois le capteur connecté, il apparaît dans **Outils > Port** de l'IDE Arduino sous le nom `capteur-air`. Sélectionne-le et téléverse normalement. L'écran affiche la progression.
+Une fois le capteur connecté, il apparaît dans **Outils > Port** de l'IDE Arduino sous le nom `capteur-air` : le téléversement se fait alors comme en USB, et l'écran affiche la progression.
 
 ### Commandes série (115200 bauds)
 
@@ -213,25 +210,26 @@ Quelques clés de lecture :
 
 ## Boîtier « Atmos 77 »
 
-Boîtier imprimé en 3D d'inspiration années 70, conçu pour ce projet. Les fichiers de modélisation et d'impression vont dans [`boitier/`](boitier/).
+Boîtier imprimé en 3D d'inspiration années 70, conçu pour ce projet.
 
-Points à respecter pour tout boîtier :
+Contraintes de conception :
 
-- la **face d'entrée et de sortie d'air** du capteur (un grand côté) doit être plaquée contre une grille, avec un joint en mousse pour que l'air rejeté ne soit pas réaspiré ;
-- une cloison entre le capteur et l'ESP8266 limite l'influence de la chaleur ;
-- pose l'appareil entre 1 et 1,5 m de hauteur, loin des fenêtres, radiateurs et humidificateurs.
+- la **face d'entrée et de sortie d'air** du capteur (un grand côté, carte d'environ 51 × 35,5 × 13,6 mm) est plaquée contre une grille, avec un joint en mousse pour que l'air rejeté ne soit pas réaspiré ;
+- une cloison sépare le capteur de l'ESP8266 pour limiter l'influence de sa chaleur ;
+- le port USB et le bouton FLASH restent accessibles ;
+- l'appareil se place idéalement entre 1 et 1,5 m de hauteur, loin des fenêtres, radiateurs et humidificateurs.
 
 ## Dépannage
 
 | Symptôme | Cause probable et solution |
 |---|---|
-| `Failed to connect to ESP8266: Timed out waiting for packet header` | Le reset automatique de la carte a échoué. Pendant `Connecting...`, maintiens **FLASH**, appuie sur **RST**, relâche FLASH quand le pourcentage défile. Essaie aussi un autre câble USB (données) et `Upload Speed 115200`. Après le premier envoi, préfère l'OTA. |
-| `PMSA003I introuvable` / `Capteur absent` | Vérifie que le ventilateur tourne. Lance `i` : si `0x12` n'apparaît pas, vérifie l'alimentation, SDA/SCL et le fil SET. |
-| Écran noir | Vérifie `DEUX_BUS_I2C` par rapport à ton câblage, puis lance `i` : l'OLED doit apparaître en `0x3C` (`0x3D` sur certains modules, à changer dans `OLED_ADDR`). |
-| ThingSpeak `code 400` | Clé refusée : il faut la **Write API Key** (16 caractères) du bon canal. Corrige-la dans **Paramètres**. |
+| `Failed to connect to ESP8266: Timed out waiting for packet header` | Le reset automatique de la carte a échoué. Pendant `Connecting...`, maintenir **FLASH**, appuyer sur **RST**, puis relâcher FLASH quand le pourcentage défile. Un autre câble USB (avec données) et `Upload Speed 115200` aident aussi. Après le premier envoi, l'OTA évite le problème. |
+| `PMSA003I introuvable` / `Capteur absent` | Vérifier que le ventilateur tourne, puis lancer `i` : si `0x12` n'apparaît pas, contrôler l'alimentation, SDA/SCL et le fil SET. |
+| Écran noir | Vérifier que `DEUX_BUS_I2C` correspond au câblage, puis lancer `i` : l'OLED doit apparaître en `0x3C` (`0x3D` sur certains modules, à changer dans `OLED_ADDR`). |
+| ThingSpeak `code 400` | Clé refusée : il faut la **Write API Key** (16 caractères) du bon canal, à corriger dans **Paramètres**. |
 | Pas de connexion Wi-Fi (`raison 201`) | Réseau introuvable : l'ESP8266 ne voit que le **2,4 GHz**. |
-| Pas de connexion Wi-Fi (`raison 15` ou `202`) | Mot de passe incorrect : rouvre le portail (appui 3 s sur FLASH). |
-| `capteur-air.local` ne répond pas | Certains téléphones Android ne gèrent pas mDNS : utilise l'adresse IP affichée sur la page INFOS. |
+| Pas de connexion Wi-Fi (`raison 15` ou `202`) | Mot de passe incorrect : rouvrir le portail (appui de 3 s sur FLASH). |
+| `capteur-air.local` ne répond pas | Certains téléphones Android ne gèrent pas mDNS : utiliser l'adresse IP affichée sur la page INFOS. |
 
 Note technique : la bibliothèque **Adafruit PM25 AQI 2.x** n'accepte qu'un seul appel à `begin_I2C()` (les suivants renvoient toujours `false`). Le firmware l'appelle une seule fois et détecte ensuite le capteur lui-même, par une sonde I2C à l'adresse 0x12.
 
@@ -246,8 +244,7 @@ Note technique : la bibliothèque **Adafruit PM25 AQI 2.x** n'accepte qu'un seul
 ```
 firmware/capteur_air/   firmware ESP8266 (capteur_air.ino + page web web.h)
 outils/i2c_scanner/     scanner I2C de diagnostic (deux bus)
-boitier/                fichiers du boîtier « Atmos 77 »
-docs/                   schéma de câblage, captures, photos
+docs/                   schéma de câblage, rendus de l'écran, captures de la page web
 ```
 
 ## Licence

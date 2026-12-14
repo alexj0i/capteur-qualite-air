@@ -1,6 +1,6 @@
 /*
   =============================================================================
-   Capteur de qualite de l'air connecte - v2.0
+   Capteur de qualite de l'air connecte - v2.2
    ESP8266 + Adafruit PMSA003I + OLED SSD1306 128x64 -> ThingSpeak + page web
   =============================================================================
 
@@ -22,9 +22,9 @@
 
   Premier demarrage :
     1. Le capteur cree le reseau Wi-Fi "CapteurAir-XXXX".
-    2. Connecte ton telephone a ce reseau : la page de configuration s'ouvre
-       (sinon va sur http://192.168.4.1).
-    3. Choisis ton Wi-Fi, saisis le mot de passe et, si tu veux, ThingSpeak.
+    2. Se connecter a ce reseau : la page de configuration s'ouvre
+       (sinon, http://192.168.4.1).
+    3. Choisir le reseau Wi-Fi, saisir le mot de passe et, en option, ThingSpeak.
   Ensuite : page web sur http://capteur-air.local (ou l'adresse IP affichee).
 
   Bouton FLASH (D3) : appui court = page suivante / reveil de l'ecran,
@@ -120,7 +120,7 @@ ESP8266WebServer server(80);
 WiFiManager wm;
 WiFiEventHandler hGotIp, hDisconnected;
 
-WiFiManagerParameter pInfo("<p>ThingSpeak (facultatif) : laisse vide pour ne pas envoyer les mesures.</p>");
+WiFiManagerParameter pInfo("<p>ThingSpeak (facultatif) : laisser vide pour ne pas envoyer les mesures.</p>");
 WiFiManagerParameter pChannel("ts_channel", "ThingSpeak - Channel ID", "", 11);
 WiFiManagerParameter pKey("ts_key", "ThingSpeak - Write API Key", "", 20);
 
@@ -668,9 +668,9 @@ void ecranPortail() {
   display.setTextColor(SSD1306_BLACK);
   texteCentre("CONFIG WI-FI", 2);
   display.setTextColor(SSD1306_WHITE);
-  display.setCursor(0, 16); display.print("1. Connecte-toi a :");
+  display.setCursor(0, 16); display.print("1. Se connecter a :");
   display.setCursor(6, 26); display.print(nomAP);
-  display.setCursor(0, 37); display.print("2. Ouvre :");
+  display.setCursor(0, 37); display.print("2. Ouvrir :");
   display.setCursor(6, 47); display.print("192.168.4.1");
   unsigned long e = (millis() - portailDebutMs) / 1000;
   unsigned long r = PORTAIL_TIMEOUT_S > e ? PORTAIL_TIMEOUT_S - e : 0;
@@ -999,7 +999,7 @@ void handleConfigGet() {
   p += htmlEsc(cfg.tsChannel);
   p += F("\"><label for=\"k\">Write API Key</label><input id=\"k\" name=\"ts_key\" autocomplete=\"off\" value=\"");
   p += htmlEsc(cfg.tsKey);
-  p += F("\"><div class=\"hint\">Laisse vide pour ne pas envoyer les mesures.</div>"
+  p += F("\"><div class=\"hint\">Laisser vide pour ne pas envoyer les mesures.</div>"
          "<h2 style=\"margin-top:22px\">Mesure</h2><label for=\"y\">Intervalle entre deux mesures</label><select id=\"y\" name=\"cycle\">");
   const uint8_t cycles[] = {1, 2, 5, 10, 15, 30, 60};
   for (uint8_t c : cycles) {
@@ -1076,7 +1076,7 @@ void configurerServeur() {
     server.send(204);
   });
   server.on("/wifi", HTTP_POST, []() {
-    String t = String(F("Connecte-toi au réseau <b>")) + nomAP + F("</b> puis ouvre <b>192.168.4.1</b>. Le portail reste ouvert 5 minutes.");
+    String t = String(F("Se connecter au réseau <b>")) + nomAP + F("</b> puis ouvrir <b>192.168.4.1</b>. Le portail reste ouvert 5 minutes.");
     pageMessage("Portail de configuration ouvert", t.c_str());
     actionDifferee = 1; actionDiffereeMs = millis();
   });
